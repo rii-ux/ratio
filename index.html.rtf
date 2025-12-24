@@ -1,0 +1,146 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2822
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww29200\viewh15900\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 <!DOCTYPE html>\
+<html>\
+<head>\
+    <title>Mechanical Drive Simulation</title>\
+    <style>\
+        body \{\
+            font-family: Arial;\
+            background: #0f172a;\
+            color: white;\
+            text-align: center;\
+            padding: 20px;\
+        \}\
+        input, select, button \{\
+            padding: 8px;\
+            margin: 6px;\
+            width: 220px;\
+        \}\
+        .box \{\
+            background: #1e293b;\
+            padding: 20px;\
+            border-radius: 10px;\
+            display: inline-block;\
+        \}\
+        .scene \{\
+            margin-top: 30px;\
+            height: 220px;\
+            position: relative;\
+        \}\
+        .pulley, .gear \{\
+            position: absolute;\
+            border-radius: 50%;\
+            border: 4px solid white;\
+        \}\
+        .pulley \{\
+            background: #ef4444;\
+        \}\
+        .pulley.blue \{\
+            background: #3b82f6;\
+        \}\
+        .belt \{\
+            position: absolute;\
+            height: 6px;\
+            background: white;\
+            top: 110px;\
+            left: 80px;\
+            width: 300px;\
+        \}\
+        .gear \{\
+            background: #ef4444;\
+        \}\
+        .gear.blue \{\
+            background: #3b82f6;\
+        \}\
+    </style>\
+</head>\
+<body>\
+\
+<h2>Mechanical Drive Simulation</h2>\
+\
+<div class="box">\
+    <select id="mode">\
+        <option value="belt">Belt Drive</option>\
+        <option value="gear">Gear Drive</option>\
+    </select><br>\
+\
+    <input type="number" id="rpm" placeholder="Input Speed (RPM)">\
+    <input type="number" id="driver" placeholder="Driver Diameter / Teeth">\
+    <input type="number" id="driven" placeholder="Driven Diameter / Teeth"><br>\
+\
+    <button onclick="start()">Start</button>\
+\
+    <h3 id="output"></h3>\
+</div>\
+\
+<div class="scene" id="scene">\
+    <div id="belt" class="belt"></div>\
+    <div id="driverObj"></div>\
+    <div id="drivenObj"></div>\
+</div>\
+\
+<script>\
+let driverObj = document.getElementById("driverObj");\
+let drivenObj = document.getElementById("drivenObj");\
+let belt = document.getElementById("belt");\
+let angle1 = 0;\
+let angle2 = 0;\
+let anim;\
+\
+function start() \{\
+    cancelAnimationFrame(anim);\
+\
+    let mode = document.getElementById("mode").value;\
+    let rpm = parseFloat(document.getElementById("rpm").value);\
+    let d1 = parseFloat(document.getElementById("driver").value);\
+    let d2 = parseFloat(document.getElementById("driven").value);\
+\
+    if (rpm <= 0 || d1 <= 0 || d2 <= 0) \{\
+        document.getElementById("output").innerText = "Invalid input";\
+        return;\
+    \}\
+\
+    let drivenRPM = rpm * (d1 / d2);\
+\
+    document.getElementById("output").innerText =\
+        `Driven Speed: $\{drivenRPM.toFixed(2)\} RPM`;\
+\
+    let size1 = 60;\
+    let size2 = size1 * (d2 / d1);\
+\
+    driverObj.className = mode === "belt" ? "pulley" : "gear";\
+    drivenObj.className = mode === "belt" ? "pulley blue" : "gear blue";\
+\
+    driverObj.style.width = driverObj.style.height = size1 + "px";\
+    drivenObj.style.width = drivenObj.style.height = size2 + "px";\
+\
+    driverObj.style.left = "100px";\
+    drivenObj.style.left = "320px";\
+    driverObj.style.top = drivenObj.style.top = "80px";\
+\
+    belt.style.display = mode === "belt" ? "block" : "none";\
+\
+    let speed1 = rpm / 10;\
+    let speed2 = drivenRPM / 10;\
+\
+    function animate() \{\
+        angle1 += speed1 * 0.05;\
+        angle2 += (mode === "gear" ? -1 : 1) * speed2 * 0.05;\
+\
+        driverObj.style.transform = `rotate($\{angle1\}deg)`;\
+        drivenObj.style.transform = `rotate($\{angle2\}deg)`;\
+\
+        anim = requestAnimationFrame(animate);\
+    \}\
+    animate();\
+\}\
+</script>\
+\
+</body>\
+</html>}
